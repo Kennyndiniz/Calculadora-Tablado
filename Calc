@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora ST Estruturas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen flex flex-col items-center py-10 px-4">
+
+    <div class="w-full max-w-4xl bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-200">
+        
+        <!-- Header -->
+        <div class="bg-slate-800 p-6 text-white flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-layer-group text-yellow-400"></i> ST Estruturas
+                </h1>
+                <p class="text-slate-400 text-sm mt-1">Calculadora de Tablado e Materiais</p>
+            </div>
+            <button onclick="limpar()" class="text-xs bg-slate-700 hover:bg-slate-600 px-3 py-1 rounded transition">
+                Nova Consulta
+            </button>
+        </div>
+
+        <!-- Inputs -->
+        <div class="p-6 grid grid-cols-1 md:grid-cols-3 gap-6 bg-slate-50 border-b border-slate-200">
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-2">Comprimento (m)</label>
+                <div class="relative">
+                    <input type="number" step="0.1" id="comprimento" class="w-full p-3 pl-10 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" placeholder="Ex: 10.0">
+                    <i class="fa-solid fa-arrows-left-right absolute left-3 top-3.5 text-slate-400"></i>
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-2">Largura (m)</label>
+                <div class="relative">
+                    <input type="number" step="0.1" id="largura" class="w-full p-3 pl-10 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" placeholder="Ex: 5.0">
+                    <i class="fa-solid fa-arrows-up-down absolute left-3 top-3.5 text-slate-400"></i>
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-2">Altura Desejada (m)</label>
+                <div class="relative">
+                    <input type="number" step="0.01" id="altura" class="w-full p-3 pl-10 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" placeholder="Ex: 1.10">
+                    <i class="fa-solid fa-ruler-vertical absolute left-3 top-3.5 text-slate-400"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-4 bg-slate-50 flex justify-end border-b border-slate-200">
+            <button onclick="calcular()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg shadow transition flex items-center gap-2">
+                <i class="fa-solid fa-calculator"></i> Calcular Materiais
+            </button>
+        </div>
+
+        <!-- Resultados (Hidden by default) -->
+        <div id="resultados" class="hidden">
+            
+            <!-- Resumo Geral -->
+            <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <!-- Card Estrutura -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <h3 class="text-lg font-bold text-slate-800 mb-4 border-b pb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-cubes text-blue-500"></i> Dimensionamento
+                    </h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between">
+                            <span class="text-slate-600">Área Total:</span>
+                            <span class="font-bold text-slate-800" id="res-area">0 m²</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-600">Grade de Módulos:</span>
+                            <span class="font-bold text-slate-800" id="res-grade">0 x 0</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-600">Total Módulos:</span>
+                            <span class="font-bold text-blue-600 text-lg" id="res-modulos">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card Peças -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <h3 class="text-lg font-bold text-slate-800 mb-4 border-b pb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-screwdriver-wrench text-blue-500"></i> Lista de Peças
+                    </h3>
+                    <ul class="space-y-2 text-sm">
+                        <li class="flex justify-between items-center bg-slate-50 p-2 rounded">
+                            <span>Pisos 1,00 x 2,20m:</span>
+                            <span class="font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded" id="pecas-pisos1">0</span>
+                        </li>
+                        <li class="flex justify-between items-center bg-slate-50 p-2 rounded">
+                            <span>Pisos 0,60 x 2,20m:</span>
+                            <span class="font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded" id="pecas-pisos060">0</span>
+                        </li>
+                        <li class="flex justify-between items-center bg-slate-50 p-2 rounded">
+                            <span>Postes/Apoios:</span>
+                            <span class="font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded" id="pecas-postes">0</span>
+                        </li>
+                        <li class="flex justify-between items-center bg-slate-50 p-2 rounded">
+                            <span>Travessas (Largura):</span>
+                            <span class="font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded" id="pecas-trav-larg">0</span>
+                        </li>
+                        <li class="flex justify-between items-center bg-slate-50 p-2 rounded">
+                            <span>Travessas (Comprimento):</span>
+                            <span class="font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded" id="pecas-trav-comp">0</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Croqui Visual -->
+            <div class="mx-6 mb-6 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                <h3 class="text-lg font-bold text-slate-800 mb-4 border-b pb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-compass-drafting text-blue-500"></i> Croqui Esquemático
+                </h3>
+                <div class="flex justify-center overflow-auto bg-slate-50 rounded-lg border border-slate-100 p-4">
+                    <canvas id="croquiCanvas" width="600" height="300" class="max-w-full"></canvas>
+                </div>
+                <p class="text-xs text-center text-slate-400 mt-2">Representação ilustrativa da grelha de módulos (2.20m).</p>
+            </div>
+
+            <!-- Combinações de Altura -->
+            <div class="p-6 bg-slate-50 border-t border-slate-200">
+                <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-ruler-combined text-green-600"></i> Combinações de Altura
+                    <span id="target-height" class="text-sm font-normal text-slate-500 ml-2"></span>
+                </h3>
+
+                <div id="combinacoes-container" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- As combinações serão inseridas aqui via JS -->
+                </div>
+                
+                <div id="sem-combinacao" class="hidden p-4 bg-red-100 text-red-700 rounded-lg text-center">
+                    <i class="fa-solid fa-circle-exclamation mr-2"></i> Nenhuma combinação viável encontrada para esta altura.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="mt-8 text-slate-400 text-sm">
+        Sistema Web Baseado em Python Script
+    </footer>
+
+    <script>
+        // --- DRAWING FUNCTIONS ---
+        function desenharCroqui(cols, rows, comprimentoTotal, larguraTotal) {
+            const canvas = document.getElementById('croquiCanvas');
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            const padding = 40;
+            const drawWidth = width - (padding * 2);
+            const drawHeight = height - (padding * 2);
+
+            // Clear canvas
+            ctx.clearRect(0, 0, width, height);
+
+            // Calculate aspect ratios
+            const gridW = cols * 2.20;
+            const gridH = rows * 2.20;
+            const aspectRatioGrid = gridW / gridH;
+            const aspectRatioCanvas = drawWidth / drawHeight;
+
+            let scale;
+            let offsetX, offsetY;
+
+            if (aspectRatioGrid > aspectRatioCanvas) {
+                // Limited by width
+                scale = drawWidth / gridW;
+                offsetX = padding;
+                offsetY = padding + (drawHeight - (gridH * scale)) / 2;
+            } else {
+                // Limited by height
+                scale = drawHeight / gridH;
+                offsetY = padding;
+                offsetX = padding + (drawWidth - (gridW * scale)) / 2;
+            }
+
+            // Styles
+            ctx.strokeStyle = '#334155'; // Slate 700
+            ctx.lineWidth = 2;
+            ctx.fillStyle = '#e2e8f0'; // Slate 200
+            
+            // Draw main rectangle background
+            ctx.fillRect(offsetX, offsetY, gridW * scale, gridH * scale);
+            ctx.strokeRect(offsetX, offsetY, gridW * scale, gridH * scale);
+
+            // Draw grid lines
+            ctx.beginPath();
+            ctx.lineWidth = 1;
+            ctx.strokeStyle = '#94a3b8'; // Slate 400
+
+            // Vertical lines (Columns)
+            for (let i = 1; i < cols; i++) {
+                const x = offsetX + (i * 2.20 * scale);
+                ctx.moveTo(x, offsetY);
+                ctx.lineTo(x, offsetY + gridH * scale);
+            }
+
+            // Horizontal lines (Rows)
+            for (let i = 1; i < rows; i++) {
+                const y = offsetY + (i * 2.20 * scale);
+                ctx.moveTo(offsetX, y);
+                ctx.lineTo(offsetX + gridW * scale, y);
+            }
+            ctx.stroke();
+
+            // Draw Dimensions Text
+            ctx.fillStyle = '#1e293b'; // Slate 800
+            ctx.font = '12px Inter, sans-serif';
+            ctx.textAlign = 'center';
+
+            // Top label (Comprimento)
+            ctx.fillText(`${comprimentoTotal}m`, width / 2, offsetY - 10);
+            
+            // Left label (Largura) - Rotated
+            ctx.save();
+            ctx.translate(offsetX - 10, height / 2);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillText(`${larguraTotal}m`, 0, 0);
+            ctx.restore();
+
+            // Module label example (inside first block if possible)
+            if (scale > 30) { // Only if big enough
+                ctx.fillStyle = '#64748b';
+                ctx.fillText('Módulo 2.20m', offsetX + (1.10 * scale), offsetY + (1.10 * scale) + 4);
+            }
+        }
+
+        // --- EXISTING LOGIC ---
+
+        const alturasPostes = [0.25, 0.50, 0.58, 1.00, 1.50, 2.00, 2.75];
+        const alturasBases = [0.03, 0.04, 0.05, 0.08, 0.12, 0.15, 0.18, 0.20, 0.25, 0.28, 0.30];
+        const alturaCalcosDisponiveis = [0.02, 0.03, 0.04, 0.05, 0.08, 0.12, 0.15, 0.20];
+
+        const alturaObrigatoriosSem058 = 0.33;
+        const alturaObrigatoriosCom058 = 0.05;
+        const moduloSize = 2.20;
+
+        function safeFloat(id) {
+            const val = document.getElementById(id).value.replace(',', '.');
+            return val === '' ? 0 : parseFloat(val);
+        }
+
+        function encontrarCombinacoes(alturaDesejada) {
+            let combinacoes = [];
+
+            for (let poste of alturasPostes) {
+                for (let base of alturasBases) {
+                    
+                    let alturaObrigatoria;
+                    if (Math.abs(poste - 0.58) < 0.000001) {
+                        alturaObrigatoria = alturaObrigatoriosCom058;
+                    } else {
+                        alturaObrigatoria = alturaObrigatoriosSem058;
+                    }
+
+                    let parcial = poste + base + alturaObrigatoria;
+                    let falta = parseFloat((alturaDesejada - parcial).toFixed(4));
+
+                    if (falta <= 0) {
+                        let calco = 0.02;
+                        let alturaTotal = parcial + calco;
+                        if (alturaTotal >= alturaDesejada) {
+                            combinacoes.push({ poste, base, alturaObrigatoria, calco, alturaTotal });
+                        }
+                        continue;
+                    }
+
+                    let candidatos = alturaCalcosDisponiveis.filter(c => c >= falta);
+                    
+                    if (candidatos.length > 0) {
+                        let calco = Math.min(...candidatos);
+                        let alturaTotal = parcial + calco;
+                        combinacoes.push({ poste, base, alturaObrigatoria, calco, alturaTotal });
+                    }
+                }
+            }
+
+            combinacoes.sort((a, b) => {
+                return (a.alturaTotal - alturaDesejada) - (b.alturaTotal - alturaDesejada);
+            });
+
+            return combinacoes;
+        }
+
+        function calcular() {
+            const comprimento = safeFloat('comprimento');
+            const largura = safeFloat('largura');
+            const alturaDesejada = safeFloat('altura');
+
+            if (comprimento <= 0 || largura <= 0 || alturaDesejada <= 0) {
+                alert("Por favor, preencha todos os campos com valores positivos.");
+                return;
+            }
+
+            const areaTotal = (comprimento * largura).toFixed(2);
+            const cols = Math.round(comprimento / moduloSize);
+            const rows = Math.round(largura / moduloSize);
+            
+            const finalCols = cols === 0 ? 1 : cols;
+            const finalRows = rows === 0 ? 1 : rows;
+
+            const modulos = finalCols * finalRows;
+            const pisos1m = modulos;
+            const pisos060 = modulos * 2;
+            const postes = (finalCols + 1) * (finalRows + 1);
+            const travessasLargura = (finalCols + 1) * finalRows;
+            const travessasComprimento = (finalRows + 1) * finalCols;
+
+            // Update UI
+            document.getElementById('res-area').innerText = `${areaTotal} m²`;
+            document.getElementById('res-grade').innerText = `${finalCols} x ${finalRows}`;
+            document.getElementById('res-modulos').innerText = modulos;
+            document.getElementById('pecas-pisos1').innerText = pisos1m;
+            document.getElementById('pecas-pisos060').innerText = pisos060;
+            document.getElementById('pecas-postes').innerText = postes;
+            document.getElementById('pecas-trav-larg').innerText = travessasLargura;
+            document.getElementById('pecas-trav-comp').innerText = travessasComprimento;
+            
+            // Draw Sketch
+            desenharCroqui(finalCols, finalRows, comprimento, largura);
+
+            // Combinations logic
+            const combinacoes = encontrarCombinacoes(alturaDesejada);
+            const container = document.getElementById('combinacoes-container');
+            const msgSemComb = document.getElementById('sem-combinacao');
+            
+            container.innerHTML = '';
+            document.getElementById('target-height').innerText = `(Meta: ${alturaDesejada.toFixed(2)}m)`;
+
+            if (combinacoes.length === 0) {
+                msgSemComb.classList.remove('hidden');
+            } else {
+                msgSemComb.classList.add('hidden');
+                const top3 = combinacoes.slice(0, 3);
+
+                top3.forEach((c, index) => {
+                    const isBest = index === 0;
+                    const diff = (c.alturaTotal - alturaDesejada).toFixed(2);
+                    const diffClass = diff > 0 ? 'text-orange-600' : 'text-green-600';
+                    const diffText = diff > 0 ? `+${diff}m` : 'Exato';
+
+                    const card = document.createElement('div');
+                    card.className = `p-4 rounded-lg border ${isBest ? 'bg-blue-50 border-blue-300 ring-1 ring-blue-300' : 'bg-white border-slate-200'}`;
+                    
+                    card.innerHTML = `
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="font-bold ${isBest ? 'text-blue-700' : 'text-slate-700'}">Opção ${index + 1}</span>
+                            <span class="text-xs font-bold px-2 py-1 rounded bg-slate-200 text-slate-600">Final: ${c.alturaTotal.toFixed(2)}m</span>
+                        </div>
+                        <div class="space-y-1 text-sm text-slate-600">
+                            <div class="flex justify-between"><span>Poste:</span> <b>${c.poste.toFixed(2)}m</b></div>
+                            <div class="flex justify-between"><span>Base:</span> <b>${c.base.toFixed(2)}m</b></div>
+                            <div class="flex justify-between"><span>Obrigatório:</span> <b>${c.alturaObrigatoria.toFixed(2)}m</b></div>
+                            <div class="flex justify-between"><span>Calço:</span> <b>${c.calco.toFixed(2)}m</b></div>
+                            <div class="mt-2 pt-2 border-t border-slate-200 text-xs flex justify-between">
+                                <span>Diferença:</span>
+                                <span class="font-bold ${diffClass}">${diffText}</span>
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+            }
+
+            document.getElementById('resultados').classList.remove('hidden');
+            document.getElementById('resultados').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function limpar() {
+            document.getElementById('comprimento').value = '';
+            document.getElementById('largura').value = '';
+            document.getElementById('altura').value = '';
+            document.getElementById('resultados').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
